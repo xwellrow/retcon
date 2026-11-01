@@ -36,6 +36,9 @@ header {
 .status { flex: 1; font-weight: 600; }
 .status.mine { color: var(--accent); }
 .head-buttons { display: flex; gap: 8px; }
+.room-bar { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.room-error { color: #d64545; max-width: 420px; }
+.room-name { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
 
 main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; padding: 16px; }
 @media (max-width: 900px) { main { grid-template-columns: 1fr; } }

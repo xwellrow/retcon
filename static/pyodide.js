@@ -46,6 +46,8 @@
     }
   }
 
+  window.retconEngine = call;              // rooms.js runs a room's game on the same engine
+
   let first = true;
   window.retconApi = async (path, body) => {
     if (first) {

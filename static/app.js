@@ -5,6 +5,7 @@ let state = null;
 let selected = null;      // name of the hand card being placed ("♥ Ancestor")
 let busy = false;
 let replay = null;        // step-by-step playback of what happened since your last move
+let arrivals = [];        // in an online room: states from other players' moves, waiting for the replay to finish
 
 function pref(key, fallback) {
   try { const v = localStorage.getItem(key); return v === null ? fallback : v === "1"; }
@@ -29,8 +30,21 @@ async function api(path, body) {
 function arrive(s, watch) {
   state = s; selected = null;
   if (state.version) document.querySelector(".brand .ver").textContent = "v" + state.version;   // the engine's sim.VERSION
+  document.title = !state.over && state.my_turn && state.humans && state.humans.length > 1 ? "● Your turn · Retcon" : "Retcon";
   if (watch && watchRounds && state.frames && state.frames.length) startReplay();
-  else render();
+  else { render(); nextArrival(); }
+}
+
+function nextArrival() {
+  if (!replay && !busy && arrivals.length) arrive(arrivals.shift(), true);
+}
+
+window.retconPush = (s) => { arrivals.push(s); nextArrival(); };   // rooms.js: someone else moved
+window.retconRefresh = () => { if (!replay && !busy && state) { renderPlayers(); renderStatus(); } };   // ...or sat down
+
+// A player as the room knows them ("Sam (Blue)"); outside a room, just the colour.
+function seatName(i) {
+  return (window.retconRooms && window.retconRooms.label(i)) || state.players[i].name;
 }
 
 async function act(i) {
@@ -38,7 +52,7 @@ async function act(i) {
   busy = true; selected = null;
   $("status").textContent = "The other travellers are moving…";
   try { const s = await api("/api/act", { i }); busy = false; arrive(s, true); }
-  catch (e) { busy = false; alert(e.message); render(); }
+  catch (e) { busy = false; alert(e.message); render(); nextArrival(); }
 }
 
 function el(tag, cls, text) {
@@ -321,7 +335,7 @@ function renderPlayers(now) {
     const d = el("div", "player" + (!now && state.to_play === i && !state.over ? " turn" : ""));
     const chip = el("span", "chip"); chip.style.background = p.color;
     d.appendChild(chip);
-    d.appendChild(el("span", "name", (i === state.human ? "You (Red)" : p.name) + (state.first === i ? " · First" : "")));
+    d.appendChild(el("span", "name", (i === state.human ? `You (${p.name})` : seatName(i)) + (state.first === i ? " · First" : "")));
     d.appendChild(el("span", "meta", `${points} locked · ${charge} charge · ${p.hand_count} cards · ${p.lineage_left} lineage`));
     players.appendChild(d);
   });
@@ -393,7 +407,8 @@ function renderStatus() {
       state.phase === "present" ? `The Present: play into T${state.trick_row}'s trick` :
       `The Past: T${state.trick_row}'s history: send a card back, draw, or pass`;
   } else {
-    st.textContent = "Waiting for the other travellers…";
+    st.textContent = window.retconRooms && window.retconRooms.label(state.to_play) && state.humans.includes(state.to_play)
+      ? `Waiting for ${seatName(state.to_play)}…` : "Waiting for the other travellers…";
   }
   const first = state.players[state.first];
   $("roundInfo").textContent = `Round ${state.round} of ${state.round_limit} · ${state.actions_per_round} trick(s) · ` +
@@ -491,6 +506,7 @@ function endReplay() {
   replay = null;
   $("caption").classList.add("hidden");
   render();
+  nextArrival();
 }
 
 $("replayPause").onclick = () => {
@@ -531,6 +547,10 @@ $("newDialog").addEventListener("close", async () => {
     players: Number(f.get("players")), bot: f.get("bot"), auto_ancestor: f.has("auto_ancestor"),
     seed: seed ? Number(seed) : null,
   };
+  const humans = Number(f.get("humans") || 1);
+  if (humans > body.players) { alert(`That's ${humans} humans for ${body.players} seats.`); return; }
+  if (window.retconRooms) { body.humans = humans; body.name = (f.get("name") || "").trim() || "Red"; }
+  arrivals = [];
   if (replay) endReplay();
   $("status").textContent = "Setting up…";
   try { arrive(await api("/api/new", body), true); }

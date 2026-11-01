@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="1.3.2">
+<html lang="en" data-version="1.3.2" data-rooms="https://retcon-test-default-rtdb.europe-west1.firebasedatabase.app">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,6 +11,10 @@
   <div class="brand">Retcon <span class="ver">v1.3.2</span></div>
   <div id="legend" class="legend">Faded cards are <b>shared history</b>, the same card shown on every timeline that shares it. Hover a card to see it everywhere.</div>
   <div id="status" class="status">Loading…</div>
+  <div id="roomBar" class="room-bar hidden">
+    <span id="roomInfo"></span>
+    <button id="roomCopy" class="ghost" type="button">Copy link</button>
+  </div>
   <div class="head-buttons">
     <button id="rulesBtn" class="ghost">Cards</button>
     <button id="newBtn">New game</button>
@@ -65,6 +69,18 @@
     <label>Players
       <select name="players"><option>2</option><option selected>3</option><option>4</option></select>
     </label>
+    <div class="online-only hidden">
+      <label>Humans
+        <select name="humans">
+          <option value="1" selected>Just me</option>
+          <option value="2">2, in an online room</option>
+          <option value="3">3, in an online room</option>
+          <option value="4">4, in an online room</option>
+        </select>
+      </label>
+      <label>Your name <input name="name" maxlength="20" placeholder="for the other players"></label>
+      <p class="hint">In a room you get a link to send. Bots take the seats left over, and the automatic Ancestors setting applies to everyone.</p>
+    </div>
     <label>Opponents
       <select name="bot">
         <option value="planner" selected>Planner (guesses hidden cards, plays the round out)</option>
@@ -82,6 +98,12 @@
       <button value="ok" id="startBtn">Start</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="roomDialog">
+  <h2>Join the room</h2>
+  <label class="room-name">Your name <input id="roomName" maxlength="20"></label>
+  <div id="roomSeats" class="opts"></div>
 </dialog>
 
 <dialog id="rulesDialog">
@@ -117,6 +139,7 @@
 </dialog>
 
 <script src="static/pyodide.js?v=1.3.2"></script>
+<script src="static/rooms.js?v=1.3.2"></script>
 <script src="static/app.js?v=1.3.2"></script>
 </body>
 </html>
