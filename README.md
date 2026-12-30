@@ -6,7 +6,7 @@ You play against 1–3 computer opponents, in your web browser.
 
 ## Play online
 
-**[Play Retcon in your browser](https://maxwellrowley93.github.io/retcon/)**: nothing to install. The first load takes a few seconds. A game in progress is kept if you reload the page.
+**[Play Retcon in your browser](https://xwellrow.github.io/retcon/)**: nothing to install. The first load takes a few seconds. A game in progress is kept if you reload the page.
 
 ## Or download and play
 
